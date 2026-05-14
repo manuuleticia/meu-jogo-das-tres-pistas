@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoQuiz Brasil</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to bottom, #0b3d91, #00bcd4);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 25px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    h1 {
+      color: #0b3d91;
+      margin-bottom: 10px;
+    }
+
+    .mapa {
+      width: 120px;
+      margin-bottom: 15px;
+      border-radius: 15px;
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .categoria {
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .pergunta {
+      background: #e0f7fa;
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .opcao {
+      width: 100%;
+      padding: 15px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(to right, #2196f3, #00bcd4);
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .opcao:hover {
+      transform: scale(1.03);
+    }
+
+    .mensagem {
+      margin-top: 15px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .inicio button,
+    .fim button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      font-size: 20px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .entrar {
+      background: #4caf50;
+      color: white;
+    }
+
+    .sair {
+      background: #f44336;
+      color: white;
+    }
+
+    .reiniciar {
+      background: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game" id="game">
+  <div class="inicio" id="inicio">
+    <img class="mapa" src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg">
+    <h1>🌎 GeoQuiz Brasil</h1>
+    <p>Jogo de perguntas sobre geografia.</p>
+
+    <br>
+
+    <p>✅ Países</p>
+    <p>✅ Capitais</p>
+    <p>✅ Clima</p>
+    <p>✅ Continentes</p>
+    <p>✅ Oceanos</p>
+    <p>✅ Bandeiras</p>
+
+    <button class="entrar" onclick="iniciarJogo()">▶ Entrar</button>
+    <button class="sair" onclick="window.close()">✖ Sair</button>
+  </div>
+
+  <div id="quiz" style="display:none;">
+    <div class="info">
+      <span id="pontos">🌟 0</span>
+      <span id="vidas">❤️ 10</span>
+    </div>
+
+    <img class="mapa" src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg">
+
+    <div class="categoria" id="categoria"></div>
+    <div class="pergunta" id="pergunta"></div>
+
+    <div id="opcoes"></div>
+
+    <div class="mensagem" id="mensagem"></div>
+  </div>
+
+  <div class="fim" id="fim" style="display:none;">
+    <h1>🏆 Fim de Jogo</h1>
+    <p id="resultado"></p>
+    <button class="reiniciar" onclick="reiniciarJogo()">🔄 Jogar Novamente</button>
+  </div>
+</div>
+
+<script>
+const perguntas = [
+  {
+    pergunta: 'Qual é a capital do Brasil?',
+    opcoes: ['Brasília', 'Rio de Janeiro', 'São Paulo', 'Salvador'],
+    resposta: 'Brasília',
+    categoria: 'Capitais'
+  },
+  {
+    pergunta: 'Qual é a capital da Argentina?',
+    opcoes: ['Buenos Aires', 'Lima', 'Santiago', 'Bogotá'],
+    resposta: 'Buenos Aires',
+    categoria: 'Capitais'
+  },
+  {
+    pergunta: 'Qual continente fica o Brasil?',
+    opcoes: ['Europa', 'Ásia', 'América do Sul', 'África'],
+    resposta: 'América do Sul',
+    categoria: 'Continentes'
+  },
+  {
+    pergunta: 'Qual é o maior oceano do mundo?',
+    opcoes: ['Atlântico', 'Pacífico', 'Índico', 'Ártico'],
+    resposta: 'Pacífico',
+    categoria: 'Oceanos'
+  },
+  {
+    pergunta: 'Qual país é conhecido pelas pirâmides?',
+    opcoes: ['Egito', 'México', 'China', 'Índia'],
+    resposta: 'Egito',
+    categoria: 'Países'
+  },
+  {
+    pergunta: 'Qual é a capital da França?',
+    opcoes: ['Paris', 'Roma', 'Madri', 'Lisboa'],
+    resposta: 'Paris',
+    categoria: 'Capitais'
+  },
+  {
+    pergunta: 'Qual país tem formato de bota?',
+    opcoes: ['Itália', 'Chile', 'Portugal', 'México'],
+    resposta: 'Itália',
+    categoria: 'Países'
+  },
+  {
+    pergunta: 'Qual é a montanha mais alta do mundo?',
+    opcoes: ['Everest', 'K2', 'Alpes', 'Andes'],
+    resposta: 'Everest',
+    categoria: 'Relevo'
+  },
+  {
+    pergunta: 'Qual clima predomina na Amazônia?',
+    opcoes: ['Tropical úmido', 'Polar', 'Desértico', 'Frio'],
+    resposta: 'Tropical úmido',
+    categoria: 'Clima'
+  },
+  {
+    pergunta: 'Qual é a capital do Japão?',
+    opcoes: ['Pequim', 'Tóquio', 'Seul', 'Bangkok'],
+    resposta: 'Tóquio',
+    categoria: 'Capitais'
+  }
+];
+
+let indice = 0;
+let pontos = 0;
+let vidas = 10;
+
+function iniciarJogo() {
+  document.getElementById('inicio').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  mostrarPergunta();
+}
+
+function mostrarPergunta() {
+  if(indice >= perguntas.length || vidas <= 0) {
+    finalizarJogo();
+    return;
+  }
+
+  const atual = perguntas[indice];
+
+  document.getElementById('categoria').innerText = atual.categoria;
+  document.getElementById('pergunta').innerText = atual.pergunta;
+
+  const opcoes = document.getElementById('opcoes');
+  opcoes.innerHTML = '';
+
+  atual.opcoes.forEach(opcao => {
+    const botao = document.createElement('button');
+    botao.className = 'opcao';
+    botao.innerText = opcao;
+
+    botao.onclick = () => responder(opcao);
+
+    opcoes.appendChild(botao);
+  });
+}
+
+function responder(opcao) {
+  const atual = perguntas[indice];
+
+  if(opcao === atual.resposta) {
+    pontos += 10;
+    document.getElementById('mensagem').innerText = '✅ Resposta correta!';
+  } else {
+    vidas--;
+    document.getElementById('mensagem').innerText = '❌ Resposta errada!';
+  }
+
+  document.getElementById('pontos').innerText = '🌟 ' + pontos;
+  document.getElementById('vidas').innerText = '❤️ ' + vidas;
+
+  indice++;
+
+  setTimeout(() => {
+    document.getElementById('mensagem').innerText = '';
+    mostrarPergunta();
+  }, 1000);
+}
+
+function finalizarJogo() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('fim').style.display = 'block';
+
+  document.getElementById('resultado').innerText =
+    'Pontuação final: ' + pontos;
+}
+
+function reiniciarJogo() {
+  indice = 0;
+  pontos = 0;
+  vidas = 10;
+
+  document.getElementById('fim').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+
+  document.getElementById('pontos').innerText = '🌟 0';
+  document.getElementById('vidas').innerText = '❤️ 10';
+
+  mostrarPergunta();
+}
+</script>
+
+</body>
+</html>
+
